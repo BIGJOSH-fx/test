@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GPA Calculator</title>
+<style>
+   body {
+    font-family: Arial, sans-serif;
+    background: #0f0f0f; /* black background */
+    padding: 30px;
+    color: white;
+}
+
+.container {
+    max-width: 600px;
+    background: #1e1e1e;
+    padding: 20px;
+    border-radius: 12px;
+    margin: auto;
+    box-shadow: 0 0 20px rgba(0,0,0,0.6);
+    border: 2px solid #444;
+}
+
+h2 {
+    text-align: center;
+    color: #00ffcc;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th {
+    background: #00ffcc;
+    color: black;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #555;
+    text-align: center;
+    color: white;
+}
+
+input {
+    width: 90%;
+    padding: 6px;
+    border-radius: 6px;
+    border: 1px solid #666;
+    background: #2a2a2a;
+    color: white;
+}
+
+input:focus {
+    outline: none;
+    border-color: #00ffcc;
+}
+
+button {
+    padding: 10px 15px;
+    margin-top: 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    border: none;
+    background: #00ffcc;
+    color: black;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #00ccaa;
+    transform: scale(1.05);
+}
+
+.result {
+    margin-top: 20px;
+    font-size: 18px;
+    padding: 10px;
+    background: #111;
+    border-radius: 8px;
+    border: 1px solid #00ffcc;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h2>Student GPA Calculator</h2>
+
+    <table id="courseTable">
+        <tr>
+            <th>Course</th>
+            <th>Mark (%)</th>
+            <th>Credit Unit</th>
+        </tr>
+        <tr>
+            <td>Course 1</td>
+            <td><input type="number" min="0" max="100"></td>
+            <td><input type="number" min="1" value="3"></td>
+        </tr>
+    </table>
+
+    <button onclick="addRow()">Add Course</button>
+    <button onclick="calculateGPA()">Calculate GPA</button>
+
+    <div class="result" id="output"></div>
+</div>
+
+<script>
+function addRow() {
+    const table = document.getElementById("courseTable");
+    const rowCount = table.rows.length;
+    const row = table.insertRow();
+
+    row.innerHTML = `
+        <td>Course ${rowCount}</td>
+        <td><input type="number" min="0" max="100"></td>
+        <td><input type="number" min="1" value="3"></td>
+    `;
+}
+
+function getGradePoint(mark) {
+    if (mark >= 70) return 4.0;
+    else if (mark >= 60) return 3.0;
+    else if (mark >= 50) return 2.0;
+    else if (mark >= 45) return 1.0;
+    else return 0.0;
+}
+function getClassification(gpa) {
+    if (gpa >= 3.6) return "First Class";
+    else if (gpa >= 3.0) return "Second Class Upper";
+    else if (gpa >= 2.0) return "Second Class Lower";
+    else if (gpa >= 1.5) return "Third Class";
+    else return "Fail";
+}
+function calculateGPA() {
+    const table = document.getElementById("courseTable");
+    let totalPoints = 0;
+    let totalCredits = 0;
+
+    for (let i = 1; i < table.rows.length; i++) {
+        const mark = table.rows[i].cells[1].children[0].value;
+        const credit = table.rows[i].cells[2].children[0].value;
+
+        if (mark === "" || credit === "") continue;
+
+        const gradePoint = getGradePoint(parseFloat(mark));
+        totalPoints += gradePoint * parseFloat(credit);
+        totalCredits += parseFloat(credit);
+    }
+    if (totalCredits === 0) {
+        document.getElementById("output").innerHTML = "Please enter valid data.";
+        return;
+    }
+    const gpa = (totalPoints / totalCredits).toFixed(2);
+    const classification = getClassification(gpa);
+
+    document.getElementById("output").innerHTML = `
+        <strong>GPA:</strong> ${gpa}<br>
+        <strong>Classification:</strong> ${classification}
+    `;
+}
+</script>
+</body>
+</html>
